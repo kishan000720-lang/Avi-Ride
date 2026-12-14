@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">एभी राइड — प्रोजेक्ट राइड नेपाल</string>
+    <string name="brand_title">एभी राइड (Avi Ride)</string>
+    <string name="brand_subtitle">ग्राहक एप · नेपाल</string>
+    <string name="onboarding_title_1">नेपालभर सजिलो र सुरक्षित राइड बुक गर्नुहोस्</string>
+    <string name="onboarding_body_1">बाइक वा कार छान्नुहोस्, नेपाली रुपैयाँमा भाडा प्रस्ताव गर्नुहोस्, र नक्साबाट पिकअप तथा गन्तव्य छान्नुहोस्।</string>
+    <string name="onboarding_title_2">लाइभ चालक ट्र्याकिङ र सुरक्षित सन्देश</string>
+    <string name="onboarding_body_2">गुगल नक्सामा चालकको स्थान हेर्नुहोस्, तुरुन्त सूचना पाउनुहोस्, र एन्ड-टु-एन्ड इन्क्रिप्सन प्रयोग गर्नुहोस्।</string>
+    <string name="get_started">सुरु गर्नुहोस्</string>
+    <string name="find_a_ride">राइड खोज्नुहोस्</string>
+    <string name="use_current_location">हालको स्थान प्रयोग गर्नुहोस्</string>
+    <string name="ride_history">राइड इतिहास</string>
+    <string name="profile">प्रोफाइल</string>
+    <string name="account">खाता (Account)</string>
+    <string name="logout">लग आउट</string>
+    <string name="continue_with_google">Google बाट जारी राख्नुहोस्</string>
+    <string name="sign_up_with_email">इमेलबाट दर्ता गर्नुहोस्</string>
+    <string name="log_in_with_email">इमेलबाट लग-इन गर्नुहोस्</string>
+    <string name="bike_label">बाइक (एभी मोटो)</string>
+    <string name="car_label">कार (एभी गो)</string>
+    <string name="language_label">भाषा (Language)</string>
+    <string name="language_english">English</string>
+    <string name="language_nepali">नेपाली</string>
+    <string name="fcm_channel_name">राइड स्थिति सूचनाहरू</string>
+    <string name="fcm_channel_desc">चालकले राइड स्वीकार गर्दा, आइपुग्दा वा यात्रा पूरा हुँदा सूचना पठाउँछ।</string>
+</resources>

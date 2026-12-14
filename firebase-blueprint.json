@@ -1,0 +1,97 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered customer profile in PROJECT RIDE NEPAL.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "role": { "type": "string", "enum": ["customer"] },
+        "fcmToken": { "type": "string", "maxLength": 512 },
+        "e2eePublicKey": { "type": "string", "maxLength": 512 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["uid", "name", "email", "phone", "role", "createdAt", "isActive"]
+    },
+    "Ride": {
+      "title": "Ride",
+      "description": "Shared ride request document synced across Customer App, Driver App, and Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "rideId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "driverId": { "type": "string", "maxLength": 128 },
+        "pickupAddress": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "pickupLat": { "type": "number" },
+        "pickupLng": { "type": "number" },
+        "destinationAddress": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "destinationLat": { "type": "number" },
+        "destinationLng": { "type": "number" },
+        "vehicleType": { "type": "string", "enum": ["bike", "car"] },
+        "customerOfferNPR": { "type": "number" },
+        "agreedFareNPR": { "type": "number" },
+        "status": { "type": "string", "enum": ["searching", "accepted", "driver_arriving", "in_progress", "completed", "cancelled"] },
+        "customerNote": { "type": "string", "maxLength": 500 },
+        "encryptedNotePayload": { "type": "string", "maxLength": 2048 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "rideId",
+        "customerId",
+        "driverId",
+        "pickupAddress",
+        "pickupLat",
+        "pickupLng",
+        "destinationAddress",
+        "destinationLat",
+        "destinationLng",
+        "vehicleType",
+        "customerOfferNPR",
+        "agreedFareNPR",
+        "status",
+        "customerNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Driver": {
+      "title": "Driver",
+      "description": "Minimum verified driver information and live coordinates managed by Driver App and Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "vehicleType": { "type": "string", "enum": ["bike", "car"] },
+        "vehicleNumber": { "type": "string", "maxLength": 32 },
+        "rating": { "type": "number" },
+        "currentLat": { "type": "number" },
+        "currentLng": { "type": "number" },
+        "e2eePublicKey": { "type": "string", "maxLength": 512 },
+        "isVerified": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "phone", "vehicleType", "vehicleNumber", "rating", "isVerified"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Customer profile records keyed by Firebase Auth UID."
+    },
+    "/rides/{rideId}": {
+      "schema": { "$ref": "#/entities/Ride" },
+      "description": "Shared ride requests and real-time ride lifecycle states."
+    },
+    "/drivers/{uid}": {
+      "schema": { "$ref": "#/entities/Driver" },
+      "description": "Driver profiles and live GPS coordinates readable by customers with an accepted ride."
+    }
+  }
+}

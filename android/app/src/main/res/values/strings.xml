@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Avi Ride — PROJECT RIDE NEPAL</string>
+    <string name="brand_title">Avi Ride</string>
+    <string name="brand_subtitle">PROJECT RIDE NEPAL · Customer</string>
+    <string name="onboarding_title_1">Book Verified Rides Across Nepal</string>
+    <string name="onboarding_body_1">Choose Bike or Car, propose a fair NPR fare, and set pickup &amp; destination on the map or manually.</string>
+    <string name="onboarding_title_2">Live Driver Tracking &amp; Encrypted Notes</string>
+    <string name="onboarding_body_2">Track your driver on Google Maps in real time, get instant FCM push alerts, and protect pickup notes with E2EE.</string>
+    <string name="get_started">Get Started</string>
+    <string name="find_a_ride">Find a Ride</string>
+    <string name="use_current_location">Use Current Location</string>
+    <string name="ride_history">Ride History</string>
+    <string name="profile">Profile</string>
+    <string name="account">Account</string>
+    <string name="logout">Log Out</string>
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="sign_up_with_email">Sign Up with Email</string>
+    <string name="log_in_with_email">Log In with Email</string>
+    <string name="bike_label">Bike (Avi Moto)</string>
+    <string name="car_label">Car (Avi Go)</string>
+    <string name="language_label">Language</string>
+    <string name="language_english">English</string>
+    <string name="language_nepali">नेपाली (Nepali)</string>
+    <string name="fcm_channel_name">Ride Status Updates</string>
+    <string name="fcm_channel_desc">Alerts when a driver accepts, arrives, starts, or completes your ride.</string>
+</resources>

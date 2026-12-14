@@ -1,0 +1,6 @@
+{
+  "name": "ride",
+  "description": "PROJECT RIDE NEPAL - Customer ride-sharing platform with real-time Firestore tracking, FCM push notifications, end-to-end encryption, Google Maps Compose, and real-time Google Search grounding.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

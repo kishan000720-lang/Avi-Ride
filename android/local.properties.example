@@ -1,0 +1,3 @@
+# Copy this file to local.properties (which is gitignored) and insert your real Google Maps Android SDK key.
+# Never commit real API keys into source control.
+MAPS_API_KEY=YOUR_GOOGLE_MAPS_ANDROID_API_KEY

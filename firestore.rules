@@ -1,0 +1,154 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Hardening Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Validation Blueprint: User Profile
+    function isValidUserCreate(data, uid) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'phone', 'role', 'createdAt', 'isActive'])
+        && data.keys().hasOnly(['uid', 'name', 'email', 'phone', 'role', 'fcmToken', 'e2eePublicKey', 'createdAt', 'updatedAt', 'isActive'])
+        && data.uid == uid
+        && data.uid == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() <= 24
+        && data.role == 'customer'
+        && data.isActive == true
+        && data.createdAt == request.time
+        && (!('updatedAt' in data) || data.updatedAt == request.time)
+        && (!('fcmToken' in data) || (data.fcmToken is string && data.fcmToken.size() <= 512))
+        && (!('e2eePublicKey' in data) || (data.e2eePublicKey is string && data.e2eePublicKey.size() <= 512));
+    }
+
+    function isValidUserUpdate(data, uid) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'phone', 'role', 'createdAt', 'isActive'])
+        && data.keys().hasOnly(['uid', 'name', 'email', 'phone', 'role', 'fcmToken', 'e2eePublicKey', 'createdAt', 'updatedAt', 'isActive'])
+        && data.uid == existing().uid
+        && data.email == existing().email
+        && data.role == existing().role
+        && data.isActive == existing().isActive
+        && data.createdAt == existing().createdAt
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.phone is string && data.phone.size() <= 24
+        && (!('fcmToken' in data) || (data.fcmToken is string && data.fcmToken.size() <= 512))
+        && (!('e2eePublicKey' in data) || (data.e2eePublicKey is string && data.e2eePublicKey.size() <= 512))
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    // Validation Blueprint: Ride Document
+    function isValidCoordinate(lat, lng) {
+      return lat is number && lng is number
+        && lat >= -90.0 && lat <= 90.0
+        && lng >= -180.0 && lng <= 180.0;
+    }
+
+    function isValidRideCreate(data, rideId) {
+      return data.keys().hasAll([
+          'rideId', 'customerId', 'driverId', 'pickupAddress', 'pickupLat', 'pickupLng',
+          'destinationAddress', 'destinationLat', 'destinationLng', 'vehicleType',
+          'customerOfferNPR', 'agreedFareNPR', 'status', 'customerNote', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'rideId', 'customerId', 'driverId', 'pickupAddress', 'pickupLat', 'pickupLng',
+          'destinationAddress', 'destinationLat', 'destinationLng', 'vehicleType',
+          'customerOfferNPR', 'agreedFareNPR', 'status', 'customerNote', 'encryptedNotePayload',
+          'createdAt', 'updatedAt'
+        ])
+        && data.rideId == rideId
+        && data.customerId == request.auth.uid
+        && data.driverId == null
+        && data.agreedFareNPR == null
+        && data.status == 'searching'
+        && data.vehicleType in ['bike', 'car']
+        && data.pickupAddress is string && data.pickupAddress.size() >= 1 && data.pickupAddress.size() <= 240
+        && data.destinationAddress is string && data.destinationAddress.size() >= 1 && data.destinationAddress.size() <= 240
+        && isValidCoordinate(data.pickupLat, data.pickupLng)
+        && isValidCoordinate(data.destinationLat, data.destinationLng)
+        && data.customerOfferNPR is number && data.customerOfferNPR > 0 && data.customerOfferNPR <= 100000
+        && data.customerNote is string && data.customerNote.size() <= 500
+        && (!('encryptedNotePayload' in data) || data.encryptedNotePayload == null || (data.encryptedNotePayload is string && data.encryptedNotePayload.size() <= 2048))
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isValidRideCustomerCancel(data) {
+      return existing().customerId == request.auth.uid
+        && existing().status in ['searching', 'accepted']
+        && data.status == 'cancelled'
+        && data.rideId == existing().rideId
+        && data.customerId == existing().customerId
+        && data.driverId == existing().driverId
+        && data.agreedFareNPR == existing().agreedFareNPR
+        && data.createdAt == existing().createdAt
+        && data.updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+    }
+
+    function isValidRideCustomerEncryptedNoteUpdate(data) {
+      return existing().customerId == request.auth.uid
+        && existing().status in ['accepted', 'driver_arriving', 'in_progress']
+        && data.encryptedNotePayload is string && data.encryptedNotePayload.size() <= 2048
+        && data.updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['encryptedNotePayload', 'updatedAt']);
+    }
+
+    // users/{uid}: Customers can read and update only their own permitted profile fields
+    match /users/{uid} {
+      allow get: if isValidId(uid) && isOwner(uid);
+      allow list: if false;
+      allow create: if isValidId(uid) && isOwner(uid) && isValidUserCreate(incoming(), uid);
+      allow update: if isValidId(uid) && isOwner(uid)
+        && isValidUserUpdate(incoming(), uid)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'fcmToken', 'e2eePublicKey', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // rides/{rideId}: Customers can create rides for their own UID, read their own rides,
+    // cancel when searching/accepted, and attach E2EE encrypted notes.
+    // Customers CANNOT assign driverId, modify agreedFareNPR, or mark completed.
+    match /rides/{rideId} {
+      allow get: if isValidId(rideId) && isSignedIn() && existing().customerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.customerId == request.auth.uid;
+      allow create: if isValidId(rideId) && isSignedIn() && isValidRideCreate(incoming(), rideId);
+      allow update: if isValidId(rideId) && isSignedIn()
+        && existing().status != 'completed'
+        && existing().status != 'cancelled'
+        && (isValidRideCustomerCancel(incoming()) || isValidRideCustomerEncryptedNoteUpdate(incoming()));
+      allow delete: if false;
+    }
+
+    // drivers/{uid}: Managed by Driver App & Admin Dashboard.
+    // Customer App can read driver profile/live GPS only when the driver is actively assigned to that customer.
+    match /drivers/{uid} {
+      allow get: if isValidId(uid) && isSignedIn()
+        && (isOwner(uid) || resource.data.activeCustomerId == request.auth.uid);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}
